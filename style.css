@@ -293,6 +293,13 @@ code, kbd {
 .field-hint strong, .field-hint b { color: var(--text); font-variant-numeric: tabular-nums; }
 .warn-hint { color: var(--err); font-weight: 700; }
 .warn-hint[hidden] { display: none; }
+.rng-error {
+  margin: .55rem 0 0; padding: .6rem .75rem;
+  border: 1px solid color-mix(in srgb, var(--err) 45%, var(--border));
+  border-radius: var(--radius-sm); background: color-mix(in srgb, var(--err) 9%, var(--bg-elev));
+  color: var(--err); font-size: .86rem; font-weight: 700; line-height: 1.5;
+}
+.rng-error[hidden] { display: none; }
 
 /* ---------- 결과 ---------- */
 .results {

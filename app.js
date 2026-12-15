@@ -136,7 +136,19 @@ var LottoCore = (function () {
   }
 
   /* [0, n) 균등 정수 — rejection sampling.
-     2^32을 n으로 나눈 나머지 구간(편향 구간)에 걸린 값은 버리고 다시 뽑는다. */
+     2^32을 n으로 나눈 나머지 구간(편향 구간)에 걸린 값은 버리고 다시 뽑는다.
+     편향 구간만 연속으로 나오는 일은 정상 난수원에서는 사실상 일어나지 않는다.
+     그런 일이 생기면 난수원이 고장 난 것이므로, 편향된 값(word % size)을 결과로
+     쓰지 않고 오류를 던져 화면에서 다시 시도하도록 안내한다. */
+  var MAX_REJECT_TRIES = 64;
+
+  function rngFailureError(size) {
+    var err = new Error('난수원이 비정상입니다. 같은 구간에 ' + MAX_REJECT_TRIES +
+      '번 연속 걸려 번호를 뽑지 못했습니다. 새로고침 후 다시 시도해 주세요. (오류 코드 RNG-REJECT, n=' + size + ')');
+    err.code = 'ERR_RNG_REJECTED';
+    return err;
+  }
+
   function createRandomBelow(getWord) {
     var src = getWord || cryptoWord;
     var stats = { calls: 0, rejected: 0 };
@@ -150,9 +162,11 @@ var LottoCore = (function () {
       do {
         word = src();
         stats.calls++;
-        if (word >= limit) stats.rejected++;
-        guard++;
-        if (guard >= 64) return word % size; /* 난수원이 고장 난 경우의 안전망 */
+        if (word >= limit) {
+          stats.rejected++;
+          guard++;
+          if (guard >= MAX_REJECT_TRIES) throw rngFailureError(size);
+        }
       } while (word >= limit);
       return word % size;
     };
@@ -289,6 +303,7 @@ var LottoCore = (function () {
     MAX_INCLUDE: MAX_INCLUDE,
     MAX_EXCLUDE: MAX_EXCLUDE,
     MAX_GAMES: MAX_GAMES,
+    MAX_REJECT_TRIES: MAX_REJECT_TRIES,
     BANDS: BANDS,
     bandOf: bandOf,
     toInt: toInt,
@@ -685,15 +700,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LottoCore;
         avoidDup: state.avoidDup
       });
     } catch (e) {
-      showToast(e && e.message ? e.message : '번호를 뽑지 못했습니다.', true);
+      var msg = e && e.message ? e.message : '번호를 뽑지 못했습니다.';
+      showRngError(msg);
+      showToast('번호를 뽑지 못했습니다. 화면 안내를 확인해 주세요.', true);
       return;
     }
+    showRngError('');
     state.games = res.games;
     state.generatedAt = new Date();
     renderGames(res);
     var at = $('generatedAt');
     if (at) at.textContent = stampOf(state.generatedAt) + ' 생성';
     showToast(res.games.length + '게임을 뽑았습니다.');
+  }
+
+  /* 난수 오류처럼 결과를 만들 수 없을 때 화면에 남는 안전 안내 */
+  function showRngError(message) {
+    if (!el.rngError) return;
+    if (message) {
+      el.rngError.hidden = false;
+      el.rngError.textContent = message + ' 새로고침한 뒤 다시 시도해 주세요.';
+    } else {
+      el.rngError.hidden = true;
+      el.rngError.textContent = '';
+    }
   }
 
   function bindCountChip(chip) {
@@ -728,6 +758,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LottoCore;
       avoidToggle: $('avoidToggle'),
       spaceInfo: $('spaceInfo'),
       validationMsg: $('validationMsg'),
+      rngError: $('rngError'),
       generateBtn: $('generateBtn'),
       respinBtn: $('respinBtn'),
       results: $('results'),

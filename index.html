@@ -60,7 +60,7 @@
       "name": "무작위로 뽑는 건가요? 조작은 없나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "네. 번호는 브라우저의 암호학적 난수 생성기(crypto.getRandomValues)로 뽑고, 특정 숫자가 더 자주 나오지 않도록 편향 구간을 버리는 방식(rejection sampling)을 씁니다. Math.random은 쓰지 않았고 난수를 서버에서 받아오지도 않습니다. 외부 스크립트나 분석 도구도 넣지 않았습니다."
+        "text": "네. 번호는 브라우저의 암호학적 난수 생성기(crypto.getRandomValues)로 뽑고, 특정 숫자가 더 자주 나오지 않도록 편향 구간을 버리는 방식(rejection sampling)을 씁니다. Math.random은 쓰지 않았고 난수를 서버에서 받아오지도 않습니다. 외부 스크립트나 분석 도구도 넣지 않았습니다. 만약 난수원이 비정상이라 편향된 값밖에 주지 못하면 그 값을 결과로 쓰지 않고 오류를 안내합니다."
       }
     },
     {
@@ -242,6 +242,7 @@
             </div>
             <p class="field-hint" id="spaceInfo">설정을 확인하고 있습니다.</p>
             <p class="field-hint warn-hint" id="validationMsg" role="status" aria-live="polite" hidden></p>
+            <p class="rng-error" id="rngError" role="alert" aria-live="assertive" hidden></p>
           </div>
         </div>
 
@@ -300,7 +301,7 @@
       <h2>자주 묻는 질문</h2>
       <details>
         <summary>무작위로 뽑는 건가요? 조작은 없나요?</summary>
-        <p>네. 번호는 브라우저의 암호학적 난수 생성기(crypto.getRandomValues)로 뽑고, 특정 숫자가 더 자주 나오지 않도록 편향 구간을 버리는 방식(rejection sampling)을 씁니다. Math.random은 쓰지 않았고 난수를 서버에서 받아오지도 않습니다. 외부 스크립트나 분석 도구도 넣지 않았습니다.</p>
+        <p>네. 번호는 브라우저의 암호학적 난수 생성기(crypto.getRandomValues)로 뽑고, 특정 숫자가 더 자주 나오지 않도록 편향 구간을 버리는 방식(rejection sampling)을 씁니다. Math.random은 쓰지 않았고 난수를 서버에서 받아오지도 않습니다. 외부 스크립트나 분석 도구도 넣지 않았습니다. 만약 난수원이 비정상이라 편향된 값밖에 주지 못하면 그 값을 결과로 쓰지 않고 오류를 안내합니다.</p>
       </details>
       <details>
         <summary>이 번호로 당첨될 수 있나요?</summary>
