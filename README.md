@@ -37,10 +37,27 @@
 | --- | --- |
 | `index.html` | 페이지 본문·SEO 메타·JSON-LD(WebApplication + FAQPage) |
 | `style.css` | 디자인 시스템, 번호대 색상 변수, 반응형 |
-| `app.js` | `LottoCore`(순수 로직) + DOM UI |
+| `calc.js` | `LottoCore` — 순수 생성·검증 로직 (DOM 의존 0) |
+| `app.js` | 화면(DOM) 코드 — `calc.js` 를 불러 씀 |
+| `tests/lotto-gen.test.mjs` | `node --test` 스모크 테스트 |
 | `og-image.png` | 공유 이미지 1200×630 |
 | `robots.txt` / `sitemap.xml` | 검색 엔진용 |
 | `README.md` | 이 문서 |
+
+## 테스트
+
+외부 의존성 없이 Node 내장 테스트 러너로 순수 로직을 검증합니다.
+
+```bash
+node --test tests/*.test.mjs      # Node 22 기준 (7개 테스트)
+```
+
+- `createRandomBelow(getWord)` 주입구에 고정 시드(LCG)를 넣어 같은 조건에서 결과를 재현합니다.
+- 조합 수(`C(45,6)=8,145,060`, `C(42,4)=111,930`), 포함수·제외수 검증 4종, 고정 시드 추첨(정렬·중복 0·
+  포함수 유지·제외수 배제·보너스 규칙), 게임 간 조합 회피, 거부 샘플링 경계(4,294,967,265 이상 폐기),
+  64회 연속 거부 시 `ERR_RNG_REJECTED`, 비복원 추출·표기를 확인합니다.
+- 화면(DOM)은 브라우저에서 확인합니다. `calc.js` 분리 전후로 가짜 DOM 회귀 118항목이 동일하게 통과했습니다.
+
 
 ## 개인정보
 
